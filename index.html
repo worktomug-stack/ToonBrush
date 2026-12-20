@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ArtStudio - Sanat ve Webtoon Atölyesi</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      background-color: #16161d;
+      color: #f4f4f8;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #ad-banner {
+      height: 50px;
+      background-color: #0f0f14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #666;
+      border-bottom: 1px solid #262630;
+      flex-shrink: 0;
+      z-index: 100;
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    #home-screen {
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #232332 0%, #16161d 100%);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .logo-circle {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 50%, #7f5af0 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 44px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 30px rgba(127, 90, 240, 0.35);
+    }
+
+    .app-title {
+      font-size: 32px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .app-subtitle {
+      font-size: 14px;
+      color: #a0a0b5;
+      margin-bottom: 40px;
+    }
+
+    .start-btn {
+      background: linear-gradient(135deg, #7f5af0, #6246ea);
+      color: white;
+      border: none;
+      padding: 16px 42px;
+      border-radius: 30px;
+      font-size: 17px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(127, 90, 240, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background-color: #1e1e28;
+      border-bottom: 1px solid #2c2c3a;
+      gap: 6px;
+    }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .icon-btn {
+      background: #2a2a38;
+      color: #fff;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .gallery-grid {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      align-content: start;
+    }
+
+    .empty-state {
+      grid-column: span 2;
+      text-align: center;
+      color: #88889e;
+      margin-top: 80px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .art-card {
+      background: #22222e;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #323244;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .art-thumb {
+      width: 100%;
+      height: 150px;
+      object-fit: contain;
+      background-color: #121217;
+      padding: 6px;
+    }
+
+    .art-info {
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #bbb;
+      background: #1c1c26;
+    }
+
+    .delete-art {
+      color: #ff6b6b;
+      background: none;
+      border: none;
+      font-size: 14px;
+      padding: 2px 6px;
+    }
+
+    .fab-add {
+      position: absolute;
+      bottom: 24px;
+      right: 24px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #7f5af0, #2cb67d);
+      color: white;
+      border: none;
+      font-size: 32px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 200;
+      align-items: flex-end;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      background: #1e1e28;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      padding: 20px 16px 30px 16px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .preset-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px;
+      background: #272734;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #353546;
+    }
+
+    .preset-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .preset-dim {
+      font-size: 12px;
+      color: #9e9eb8;
+    }
+
+    .canvas-workspace {
+      flex: 1;
+      background-color: #101015;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    canvas {
+      background-color: #ffffff;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+      touch-action: none;
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .studio-toolbar {
+      background-color: #1e1e28;
+      padding: 10px 12px 14px 12px;
+      border-top: 1px solid #2e2e3d;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tool-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .s-btn {
+      flex: 1;
+      padding: 8px 4px;
+      border-radius: 8px;
+      border: 1px solid #353546;
+      background: #272734;
+      color: #ddd;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .s-btn.active {
+      background: #7f5af0;
+      border-color: #9d7ff7;
+      color: #fff;
+    }
+
+    .palette-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .p-tab {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: #272734;
+      color: #aaa;
+      border: none;
+      white-space: nowrap;
+    }
+
+    .p-tab.active {
+      background: #2cb67d;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .colors-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0;
+    }
+
+    .c-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      flex-shrink: 0;
+    }
+
+    .c-dot.active {
+      border-color: #fff;
+      transform: scale(1.15);
+    }
+
+    .slider-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: #aaa;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: #7f5af0;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="ad-banner">AdMob Banner Reklam Alanı (320x50)</div>
+
+  <div id="home-screen" class="screen active">
+    <div class="logo-circle">🎨</div>
+    <h1 class="app-title">ArtStudio</h1>
+    <p class="app-subtitle">Ücretsiz Dijital Sanat & Webtoon Atölyesi</p>
+    <button class="start-btn" onclick="openGallery()">
+      <span>🖌</span> Galerim
+    </button>
+  </div>
+
+  <div id="gallery-screen" class="screen">
+    <div class="header-bar">
+      <button class="icon-btn" onclick="showScreen('home-screen')">← Ana Menü</button>
+      <span class="header-title">Galerim</span>
+      <span style="width: 60px;"></span>
+    </div>
+    <div class="gallery-grid" id="galleryGrid"></div>
+    <button class="fab-add" onclick="openNewModal()">+</button>
+  </div>
+
+  <div class="modal-overlay" id="newCanvasModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span>Yeni Sanat Çalışması</span>
+        <button class="icon-btn" onclick="closeNewModal()">✕</button>
+      </div>
+
+      <label class="preset-item" style="border-color: #7f5af0;">
+        <div>
+          <div class="preset-name">📷 Resmi Yerleştir (Fotoğraf Üzerine Çiz)</div>
+          <div class="preset-dim">Galeriden bir görsel seçip boyayın</div>
+        </div>
+        <input type="file" id="importImageInput" accept="image/*" style="display:none;">
+      </label>
+
+      <div class="preset-item" onclick="createNewArt(800, 800)">
+        <div class="preset-name">🟦 1:1 Kare (Instagram / İkon)</div>
+        <div class="preset-dim">800 x 800</div>
+      </div>
+
+      <div class="preset-item" onclick="createNewArt(720, 1280)">
+        <div class="preset-name">📱 9:16 Dikey (Hikaye / Duvar Kağıdı)</div>
+        <div class="preset-dim">720 x 1280</div>
+      </div>
+
+      <div class="preset-item" onclick="createNewArt(690, 1600)">
+        <div class="preset-name">📖 Webtoon Dikey Panel</div>
+        <div class="preset-dim">690 x 1600</div>
+      </div>
+
+      <div class="preset-item" onclick="createNewArt(840, 1188)">
+        <div class="preset-name">📄 A4 Sanat Kağıdı</div>
+        <div class="preset-dim">840 x 1188</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="studio-screen" class="screen">
+    <div class="header-bar">
+      <button class="icon-btn" onclick="saveAndExit()">← Kaydet</button>
+      <button class="icon-btn" id="undoBtn">↩ Geri</button>
+      <button class="icon-btn" id="symmetryBtn">🦋 Ayna: Kapalı</button>
+      <button class="icon-btn" style="background:#2cb67d;" id="downloadBtn">⬇ İndir</button>
+    </div>
+
+    <div class="canvas-workspace">
+      <canvas id="artCanvas"></canvas>
+    </div>
+
+    <div class="studio-toolbar">
+      <div class="tool-row">
+        <button class="s-btn active" data-brush="ink" onclick="setBrush('ink', this)">✒️ Mürekkep</button>

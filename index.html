@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ArtStudio - Sanat ve Webtoon Atölyesi</title>
+  <title>ToonBrush - Sanat ve Webtoon Atölyesi</title>
   <style>
     * {
       box-sizing: border-box;
@@ -70,9 +70,10 @@
     }
 
     .app-title {
-      font-size: 32px;
+      font-size: 34px;
       font-weight: 800;
       margin-bottom: 6px;
+      letter-spacing: -0.5px;
     }
 
     .app-subtitle {
@@ -99,10 +100,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 14px;
+      padding: 8px 10px;
       background-color: #1e1e28;
       border-bottom: 1px solid #2c2c3a;
-      gap: 6px;
+      gap: 4px;
+      overflow-x: auto;
     }
 
     .header-title {
@@ -114,10 +116,16 @@
       background: #2a2a38;
       color: #fff;
       border: none;
-      padding: 8px 10px;
+      padding: 7px 9px;
       border-radius: 8px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .icon-btn.highlight {
+      background: #7f5af0;
     }
 
     .gallery-grid {
@@ -195,7 +203,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(0, 0, 0, 0.78);
       z-index: 200;
       align-items: flex-end;
     }
@@ -210,7 +218,7 @@
       border-top-left-radius: 20px;
       border-top-right-radius: 20px;
       padding: 20px 16px 30px 16px;
-      max-height: 80vh;
+      max-height: 82vh;
       overflow-y: auto;
     }
 
@@ -244,13 +252,68 @@
       color: #9e9eb8;
     }
 
+    /* Konuşma Balonu Giriş Alanı */
+    .bubble-input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #45455a;
+      background: #14141c;
+      color: #fff;
+      font-size: 15px;
+      margin-bottom: 12px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .bubble-types {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .b-type {
+      flex: 1;
+      padding: 10px 6px;
+      background: #272734;
+      border: 1px solid #3d3d4f;
+      border-radius: 8px;
+      color: #ddd;
+      font-size: 12px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .b-type.selected {
+      background: #7f5af0;
+      border-color: #a389f4;
+      color: #fff;
+    }
+
+    /* Yerleştirme Bildirim Çubuğu */
+    #placeBanner {
+      display: none;
+      background: #7f5af0;
+      color: #fff;
+      text-align: center;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.75; }
+    }
+
     .canvas-workspace {
       flex: 1;
       background-color: #101015;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 12px;
+      padding: 10px;
       overflow: hidden;
     }
 
@@ -356,15 +419,17 @@
 
   <div id="ad-banner">AdMob Banner Reklam Alanı (320x50)</div>
 
+  <!-- 1. GİRİŞ EKRANI -->
   <div id="home-screen" class="screen active">
     <div class="logo-circle">🎨</div>
-    <h1 class="app-title">ArtStudio</h1>
-    <p class="app-subtitle">Ücretsiz Dijital Sanat & Webtoon Atölyesi</p>
+    <h1 class="app-title">ToonBrush</h1>
+    <p class="app-subtitle">Dijital Sanat & Webtoon Çizim Stüdyosu</p>
     <button class="start-btn" onclick="openGallery()">
       <span>🖌</span> Galerim
     </button>
   </div>
 
+  <!-- 2. GALERİM EKRANI -->
   <div id="gallery-screen" class="screen">
     <div class="header-bar">
       <button class="icon-btn" onclick="showScreen('home-screen')">← Ana Menü</button>
@@ -372,14 +437,15 @@
       <span style="width: 60px;"></span>
     </div>
     <div class="gallery-grid" id="galleryGrid"></div>
-    <button class="fab-add" onclick="openNewModal()">+</button>
+    <button class="fab-add" onclick="openModal('newCanvasModal')">+</button>
   </div>
 
+  <!-- YENİ TUVAL SEÇİM MODALI -->
   <div class="modal-overlay" id="newCanvasModal">
     <div class="modal-sheet">
       <div class="modal-header">
         <span>Yeni Sanat Çalışması</span>
-        <button class="icon-btn" onclick="closeNewModal()">✕</button>
+        <button class="icon-btn" onclick="closeModal('newCanvasModal')">✕</button>
       </div>
 
       <label class="preset-item" style="border-color: #7f5af0;">
@@ -390,40 +456,5 @@
         <input type="file" id="importImageInput" accept="image/*" style="display:none;">
       </label>
 
-      <div class="preset-item" onclick="createNewArt(800, 800)">
-        <div class="preset-name">🟦 1:1 Kare (Instagram / İkon)</div>
-        <div class="preset-dim">800 x 800</div>
-      </div>
-
-      <div class="preset-item" onclick="createNewArt(720, 1280)">
-        <div class="preset-name">📱 9:16 Dikey (Hikaye / Duvar Kağıdı)</div>
-        <div class="preset-dim">720 x 1280</div>
-      </div>
-
       <div class="preset-item" onclick="createNewArt(690, 1600)">
-        <div class="preset-name">📖 Webtoon Dikey Panel</div>
-        <div class="preset-dim">690 x 1600</div>
-      </div>
-
-      <div class="preset-item" onclick="createNewArt(840, 1188)">
-        <div class="preset-name">📄 A4 Sanat Kağıdı</div>
-        <div class="preset-dim">840 x 1188</div>
-      </div>
-    </div>
-  </div>
-
-  <div id="studio-screen" class="screen">
-    <div class="header-bar">
-      <button class="icon-btn" onclick="saveAndExit()">← Kaydet</button>
-      <button class="icon-btn" id="undoBtn">↩ Geri</button>
-      <button class="icon-btn" id="symmetryBtn">🦋 Ayna: Kapalı</button>
-      <button class="icon-btn" style="background:#2cb67d;" id="downloadBtn">⬇ İndir</button>
-    </div>
-
-    <div class="canvas-workspace">
-      <canvas id="artCanvas"></canvas>
-    </div>
-
-    <div class="studio-toolbar">
-      <div class="tool-row">
-        <button class="s-btn active" data-brush="ink" onclick="setBrush('ink', this)">✒️ Mürekkep</button>
+        

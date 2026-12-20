@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ToonBrush - Sanat ve Webtoon Atölyesi</title>
+  <title>ToonBrush - Webtoon & Art Studio</title>
   <style>
     * {
       box-sizing: border-box;
@@ -54,6 +54,20 @@
       background: radial-gradient(circle at center, #232332 0%, #16161d 100%);
       padding: 20px;
       text-align: center;
+    }
+
+    .lang-switch {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: #272736;
+      color: #fff;
+      border: 1px solid #3d3d52;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .logo-circle {
@@ -252,7 +266,6 @@
       color: #9e9eb8;
     }
 
-    /* Konuşma Balonu Giriş Alanı */
     .bubble-input {
       width: 100%;
       padding: 12px;
@@ -290,7 +303,6 @@
       color: #fff;
     }
 
-    /* Yerleştirme Bildirim Çubuğu */
     #placeBanner {
       display: none;
       background: #7f5af0;
@@ -417,44 +429,37 @@
 </head>
 <body>
 
-  <div id="ad-banner">AdMob Banner Reklam Alanı (320x50)</div>
+  <div id="ad-banner">AdMob Banner (320x50)</div>
 
-  <!-- 1. GİRİŞ EKRANI -->
+  <!-- 1. HOME SCREEN -->
   <div id="home-screen" class="screen active">
+    <button class="lang-switch" id="langBtn" onclick="toggleLanguage()">🌐 EN / TR</button>
     <div class="logo-circle">🎨</div>
     <h1 class="app-title">ToonBrush</h1>
-    <p class="app-subtitle">Dijital Sanat & Webtoon Çizim Stüdyosu</p>
+    <p class="app-subtitle" data-i18n="subtitle">Digital Art & Webtoon Drawing Studio</p>
     <button class="start-btn" onclick="openGallery()">
-      <span>🖌</span> Galerim
+      <span>🖌</span> <span data-i18n="myGallery">My Gallery</span>
     </button>
   </div>
 
-  <!-- 2. GALERİM EKRANI -->
+  <!-- 2. GALLERY SCREEN -->
   <div id="gallery-screen" class="screen">
     <div class="header-bar">
-      <button class="icon-btn" onclick="showScreen('home-screen')">← Ana Menü</button>
-      <span class="header-title">Galerim</span>
+      <button class="icon-btn" onclick="showScreen('home-screen')" data-i18n="homeBtn">← Home</button>
+      <span class="header-title" data-i18n="myGallery">My Gallery</span>
       <span style="width: 60px;"></span>
     </div>
     <div class="gallery-grid" id="galleryGrid"></div>
     <button class="fab-add" onclick="openModal('newCanvasModal')">+</button>
   </div>
 
-  <!-- YENİ TUVAL SEÇİM MODALI -->
+  <!-- NEW CANVAS MODAL -->
   <div class="modal-overlay" id="newCanvasModal">
     <div class="modal-sheet">
       <div class="modal-header">
-        <span>Yeni Sanat Çalışması</span>
+        <span data-i18n="newArtwork">New Artwork</span>
         <button class="icon-btn" onclick="closeModal('newCanvasModal')">✕</button>
       </div>
 
       <label class="preset-item" style="border-color: #7f5af0;">
-        <div>
-          <div class="preset-name">📷 Resmi Yerleştir (Fotoğraf Üzerine Çiz)</div>
-          <div class="preset-dim">Galeriden bir görsel seçip boyayın</div>
-        </div>
-        <input type="file" id="importImageInput" accept="image/*" style="display:none;">
-      </label>
-
-      <div class="preset-item" onclick="createNewArt(690, 1600)">
         
